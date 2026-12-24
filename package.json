@@ -1,0 +1,13 @@
+{
+  "name": "arichim-inspect",
+  "private": true,
+  "description": "Hebrew landing page for drone + AI inspection of residential tiles and exterior cladding",
+  "scripts": {
+    "site": "python3 -m http.server 5173 --directory site",
+    "worker": "npm --prefix worker run dev",
+    "dev": "npx --yes concurrently -n site,worker -c cyan,magenta \"npm run site\" \"npm run worker\"",
+    "worker:install": "npm --prefix worker install",
+    "db:local": "npm --prefix worker run db:local",
+    "deploy:worker": "npm --prefix worker run deploy"
+  }
+}
