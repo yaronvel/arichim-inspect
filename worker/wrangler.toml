@@ -9,4 +9,4 @@ ALLOWED_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173,https://yaronvel.
 [[d1_databases]]
 binding = "DB"
 database_name = "arichim-inspect"
-database_id = "00000000-0000-0000-0000-000000000001"
+database_id = "03255849-1a16-4200-8d22-a272710acd0f"
