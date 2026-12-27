@@ -69,13 +69,19 @@ const hits = new Map();
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.protocol === "http:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
+      url.protocol = "https:";
+      return Response.redirect(url.toString(), 301);
+    }
     if (request.method === "OPTIONS") return cors(request, env, new Response(null, { status: 204 }));
 
     try {
       await ensureSchema(env.DB);
 
-      if (url.pathname === "/admin" && request.method === "GET") {
-        return new Response(ADMIN_HTML, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+      if ((url.pathname === "/admin" || url.pathname === "/admin/") && (request.method === "GET" || request.method === "HEAD")) {
+        return new Response(request.method === "HEAD" ? null : ADMIN_HTML, {
+          headers: { "Content-Type": "text/html; charset=utf-8" },
+        });
       }
 
       if (url.pathname === "/api/admin/stats" && request.method === "GET") {
@@ -83,7 +89,10 @@ export default {
         return json(request, env, await adminStats(env.DB));
       }
 
-      if (request.method !== "POST") return json(request, env, { error: "not_found" }, 404);
+      if (request.method !== "POST") {
+        if (env.ASSETS) return env.ASSETS.fetch(request);
+        return json(request, env, { error: "not_found" }, 404);
+      }
       if (rateLimited(request)) return json(request, env, { error: "rate_limited" }, 429);
 
       const body = await request.json();
@@ -118,7 +127,10 @@ function corsHeaders(request, env) {
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);
-  const allowOrigin = allowed.includes(origin) || origin.endsWith(".github.io") ? origin : allowed[0] || "*";
+  const allowOrigin =
+    allowed.includes(origin) || origin.endsWith(".github.io")
+      ? origin
+      : allowed[0] || "*";
   return {
     "Access-Control-Allow-Origin": allowOrigin,
     "Access-Control-Allow-Methods": "GET,POST,OPTIONS",

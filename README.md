@@ -43,6 +43,7 @@ npm run dev
 1. צרו ריפו ב־GitHub בשם `arichim-inspect` ודחפו את הקוד.
 2. ב־Settings → Pages בחרו GitHub Actions.
 3. אחרי הדחיפה האתר יעלה ל־`https://yaronvel.github.io/arichim-inspect/`.
+4. הדומיין הראשי של האתר הוא `https://arichim-inspect.com`.
 
 ### 2. Cloudflare Worker
 
@@ -61,9 +62,9 @@ npx wrangler secret put ADMIN_TOKEN
 npx wrangler deploy
 ```
 
-עדכנו את כתובת ה־Worker ב־`site/config.js`, ואת `ALLOWED_ORIGINS` ב־`wrangler.toml` אם כתובת האתר שונה.
+האתר וה־API רצים יחד על `https://arichim-inspect.com`. לוח הסטטיסטיקות: `https://arichim-inspect.com/admin`.
 
-לוח הסטטיסטיקות יהיה בכתובת של ה־Worker תחת `/admin`.
+עדכנו את כתובת ה־Worker ב־`site/config.js`, ואת `ALLOWED_ORIGINS` ב־`wrangler.toml` אם כתובת האתר שונה.
 
 ## הערות
 
