@@ -130,7 +130,7 @@
             </article>
             <article class="card step">
               <h3>מחליטים אם ליצור קשר</h3>
-              <p class="muted">אם ההצעה מתאימה, משאירים שם ואימייל. אם לא, אפשר פשוט לסיים את השיחה.</p>
+              <p class="muted">אם ההצעה מתאימה, משאירים שם, טלפון ואימייל. אם לא, אפשר פשוט לסיים את השיחה.</p>
             </article>
           </div>
         </div>
@@ -156,10 +156,11 @@
             <div class="quote-box hidden" id="quote-box"></div>
             <div class="contact-box hidden" id="contact-box">
               <strong>רוצים שניצור קשר?</strong>
-              <p class="muted">השאירו שם ואימייל, או דלגו אם אינכם מעוניינים.</p>
+              <p class="muted">השאירו שם, טלפון ואימייל, או דלגו אם אינכם מעוניינים.</p>
               <form class="contact-form" id="contact-form">
-                <input name="name" placeholder="שם מלא" required />
-                <input name="email" type="email" placeholder="אימייל" required />
+                <input name="name" placeholder="שם מלא" autocomplete="name" required />
+                <input name="phone" type="tel" placeholder="טלפון" autocomplete="tel" required />
+                <input name="email" type="email" placeholder="אימייל" autocomplete="email" required />
                 <button class="btn btn-primary" type="submit">שלחו</button>
               </form>
               <div style="padding: 0 12px 12px">

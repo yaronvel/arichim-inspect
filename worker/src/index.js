@@ -17,7 +17,7 @@ const SCHEMA = [
   )`,
   `CREATE TABLE IF NOT EXISTS contacts (
     id TEXT PRIMARY KEY, conversation_id TEXT, visitor_id TEXT NOT NULL, session_id TEXT NOT NULL,
-    ts TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, notes TEXT
+    ts TEXT NOT NULL, name TEXT NOT NULL, phone TEXT, email TEXT NOT NULL, notes TEXT
   )`,
 ];
 
@@ -39,7 +39,7 @@ const SYSTEM_PROMPT = `אתה העוזר של בדק־רחף, שירות ישר�
 כשיש לך את כל הפרטים, קרא לכלי calculate_quote.
 אחרי שהכלי מחזיר מחיר, הצג אותו בשקלים, הסבר שזו הערכה ראשונית, ושאל אם המשתמש רוצה שניצור קשר.
 אם חסר רק פרט אחד, בקש אותו.
-אל תבקש טלפון. אם המשתמש רוצה קשר, הפנה אותו לטופס השם והאימייל שמופיע ליד הצ'אט.`;
+אל תבקש טלפון או אימייל בצ'אט. אם המשתמש רוצה קשר, הפנה אותו לטופס השם, הטלפון והאימייל שמופיע ליד הצ'אט.`;
 
 const TOOLS = [
   {
@@ -104,6 +104,11 @@ export default {
 async function ensureSchema(db) {
   for (const statement of SCHEMA) {
     await db.prepare(statement).run();
+  }
+  try {
+    await db.prepare(`ALTER TABLE contacts ADD COLUMN phone TEXT`).run();
+  } catch {
+    // Column already exists on databases created before phone collection.
   }
 }
 
@@ -445,15 +450,17 @@ function parseNumber(text) {
 
 async function saveContact(env, body) {
   const name = clip(body.name, 80);
+  const phone = clip(body.phone, 40);
   const email = clip(body.email, 120);
-  if (!name || !email || !email.includes("@")) {
+  const phoneDigits = phone.replace(/\D/g, "");
+  if (!name || !email || !email.includes("@") || phoneDigits.length < 9) {
     throw new Error("invalid_contact");
   }
   await env.DB.prepare(
-    `INSERT INTO contacts (id, conversation_id, visitor_id, session_id, ts, name, email, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO contacts (id, conversation_id, visitor_id, session_id, ts, name, phone, email, notes)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
   )
-    .bind(id(), clip(body.conversation_id, 80), clip(body.visitor_id, 80), clip(body.session_id, 80), nowIso(), name, email, clip(body.notes, 500))
+    .bind(id(), clip(body.conversation_id, 80), clip(body.visitor_id, 80), clip(body.session_id, 80), nowIso(), name, phone, email, clip(body.notes, 500))
     .run();
   await env.DB.prepare(`UPDATE conversations SET contact_requested = 1, updated_at = ? WHERE id = ?`)
     .bind(nowIso(), clip(body.conversation_id, 80))
@@ -462,7 +469,7 @@ async function saveContact(env, body) {
     visitor_id: body.visitor_id,
     session_id: body.session_id,
     type: "contact_requested",
-    payload: { conversation_id: body.conversation_id, email },
+    payload: { conversation_id: body.conversation_id, email, phone },
   });
   return { ok: true };
 }
@@ -499,7 +506,7 @@ async function adminStats(db) {
        FROM visits GROUP BY 1 ORDER BY count DESC LIMIT 20`
     )
     .all();
-  const contactRows = await db.prepare(`SELECT ts, name, email FROM contacts ORDER BY ts DESC LIMIT 100`).all();
+  const contactRows = await db.prepare(`SELECT ts, name, phone, email FROM contacts ORDER BY ts DESC LIMIT 100`).all();
   const conversationRows = await db
     .prepare(
       `SELECT updated_at, quote_nis, contact_requested, contact_declined, messages_json

@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS contacts (
   session_id TEXT NOT NULL,
   ts TEXT NOT NULL,
   name TEXT NOT NULL,
+  phone TEXT,
   email TEXT NOT NULL,
   notes TEXT
 );

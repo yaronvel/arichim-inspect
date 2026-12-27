@@ -133,6 +133,7 @@ contactForm?.addEventListener("submit", async (event) => {
       session_id: state.sessionId,
       conversation_id: state.conversationId,
       name: String(form.get("name") || "").trim(),
+      phone: String(form.get("phone") || "").trim(),
       email: String(form.get("email") || "").trim(),
     });
     contactBox.innerHTML = "<strong>תודה. קיבלנו את הפרטים ונחזור אליכם.</strong>";

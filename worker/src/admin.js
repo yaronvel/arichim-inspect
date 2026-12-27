@@ -38,7 +38,7 @@ export const ADMIN_HTML = `<!DOCTYPE html>
         </div>
         <div class="panel" style="margin-top:16px">
           <h2>פניות ליצירת קשר</h2>
-          <table><thead><tr><th>זמן</th><th>שם</th><th>אימייל</th></tr></thead><tbody id="contacts"></tbody></table>
+          <table><thead><tr><th>זמן</th><th>שם</th><th>טלפון</th><th>אימייל</th></tr></thead><tbody id="contacts"></tbody></table>
         </div>
         <div class="panel" style="margin-top:16px">
           <h2>שיחות צ'אט</h2>
@@ -69,7 +69,7 @@ export const ADMIN_HTML = `<!DOCTYPE html>
           ["שיחות היום", data.totals.conversations_today],
         ].map(([label, value]) => '<div class="stat"><span>' + label + '</span><b>' + value + '</b></div>').join("");
         document.getElementById("refs").innerHTML = data.referrers.map((row) => "<tr><td>" + (row.referrer || "ישיר / לא ידוע") + "</td><td>" + row.count + "</td></tr>").join("");
-        document.getElementById("contacts").innerHTML = data.contacts.map((row) => "<tr><td>" + row.ts + "</td><td>" + row.name + "</td><td>" + row.email + "</td></tr>").join("");
+        document.getElementById("contacts").innerHTML = data.contacts.map((row) => "<tr><td>" + row.ts + "</td><td>" + row.name + "</td><td>" + (row.phone || "") + "</td><td>" + row.email + "</td></tr>").join("");
         document.getElementById("convos").innerHTML = data.conversations.map((row) => {
           const messages = JSON.parse(row.messages_json || "[]").map((m) => (m.role === "user" ? "גולש: " : "עוזר: ") + m.content).join("\\n");
           return "<tr><td>" + row.updated_at + "</td><td>" + (row.quote_nis || "") + "</td><td>" + (row.contact_requested ? "כן" : row.contact_declined ? "לא" : "") + "</td><td class='convo'>" + messages + "</td></tr>";

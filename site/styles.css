@@ -263,6 +263,14 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
   background: white;
 }
 
+.contact-form {
+  flex-wrap: wrap;
+}
+
+.contact-form input {
+  min-width: 140px;
+}
+
 .chat-form input, .contact-form input, .admin-login input {
   flex: 1;
   border: 1px solid var(--line);
@@ -330,4 +338,6 @@ th, td { text-align: right; padding: 10px 12px; border-bottom: 1px solid var(--l
   .hero, .grid-3, .grid-2, .chat-shell, .stats { grid-template-columns: 1fr; }
   .nav-links a:not(.btn) { display: none; }
   .hero-card { min-height: 0; }
+  .contact-form { flex-direction: column; }
+  .contact-form input, .contact-form .btn { width: 100%; }
 }
